@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="es"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+      xmlns:p="http://primefaces.org/ui">
+<h:head>
+    <title><ui:insert name="title">ProjectsTasksApp</ui:insert></title>
+    <meta charset="utf-8"/>
+    <h:outputStylesheet name="primeicons/primeicons.css" library="webjars"/>
+    <style>
+        body{font-family:system-ui,Segoe UI,Roboto,Inter,sans-serif;background:#0b1020;color:#eaf1ff;margin:0}
+        header{background:#0f172a;border-bottom:1px solid rgba(255,255,255,.08);padding:12px 16px;display:flex;align-items:center;gap:12px}
+        .brand{font-weight:700;color:#7dd3fc}
+        main{padding:16px}
+        .card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:16px}
+        .row-danger{background: rgba(255,0,0,.10) !important;}
+        .toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+        .spacer{flex:1}
+    </style>
+</h:head>
+<h:body>
+    <header>
+        <span class="brand">ProjectsTasksApp</span>
+        <span class="spacer"></span>
+        <p:commandButton value="Proyectos" icon="pi pi-briefcase" outcome="/pages/projects.xhtml" styleClass="p-button-text"/>
+    </header>
+    <main>
+        <p:growl id="growl" showDetail="true" life="3000" />
+        <ui:insert name="content"/>
+    </main>
+</h:body>
+</html>

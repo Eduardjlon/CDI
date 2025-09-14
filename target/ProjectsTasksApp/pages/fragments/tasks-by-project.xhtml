@@ -1,0 +1,113 @@
+<ui:composition xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:p="http://primefaces.org/ui">
+    <h:panelGroup id="tasksPanel">
+        <h:form id="tasksForm">
+            <h:panelGroup rendered="#{not empty project}">
+                <div class="toolbar">
+                    <h:outputText value="Proyecto: #{project.name} (Owner: #{project.owner})"/>
+                    <span class="spacer"></span>
+                    <h:outputText value="Tareas abiertas: #{projectController.openCount} / Completadas: #{projectController.doneCount}"/>
+                </div>
+                <div class="toolbar" style="margin-top:8px">
+                    <p:selectOneMenu value="#{taskController.filterPriority}" style="min-width:14rem">
+                        <f:selectItem itemLabel="Todas las prioridades" itemValue="#{null}" noSelectionOption="true"/>
+                        <f:selectItem itemLabel="LOW" itemValue="LOW"/>
+                        <f:selectItem itemLabel="MEDIUM" itemValue="MEDIUM"/>
+                        <f:selectItem itemLabel="HIGH" itemValue="HIGH"/>
+                        <p:ajax update="tblTasks"/>
+                    </p:selectOneMenu>
+                    <span class="spacer"></span>
+                    <p:commandButton value="Nueva tarea" icon="pi pi-plus" actionListener="#{taskController.openNew}"
+                                     update=":tasksForm" process="@this">
+                        <f:attribute name="projectId" value="#{project.id}"/>
+                    </p:commandButton>
+                </div>
+
+                <p:dataTable id="tblTasks" var="t" value="#{taskController.tasks}" paginator="true" rows="8"
+                             rowStyleClass="#{taskController.isOverdue(t) ? 'row-danger' : ''}"
+                             showGridlines="true">
+                    <p:column headerText="ID" style="width:80px">#{t.id}</p:column>
+                    <p:column headerText="Título">#{t.title}</p:column>
+                    <p:column headerText="Prioridad">
+                        <p:tag severity="#{t.priority == 'HIGH' ? 'danger' : (t.priority == 'MEDIUM' ? 'warn' : 'info')}"
+                               value="#{t.priority}"/>
+                    </p:column>
+                    <p:column headerText="Vence">#{t.dueDate}</p:column>
+                    <p:column headerText="Estado">
+                        <h:outputText value="#{t.done ? 'Done' : 'Open'}"/>
+                    </p:column>
+                    <p:column headerText="Acciones" style="width:320px">
+                        <p:commandButton value="#{t.done ? 'Reabrir' : 'Completar'}"
+                                         icon="pi pi-check" actionListener="#{taskController.toggleDone(t)}"
+                                         update=":tasksForm:tblTasks :growl"/>
+                        <p:commandButton value="Editar" icon="pi pi-pencil" styleClass="p-button-secondary"
+                                         actionListener="#{taskController.openEdit(t)}" update=":tasksForm"/>
+                        <p:commandButton value="Eliminar" icon="pi pi-trash" styleClass="p-button-danger"
+                                         onclick="PF('confirmTaskDelete_#{t.id}').show();return false;"/>
+                        <p:confirmDialog widgetVar="confirmTaskDelete_#{t.id}" message="¿Eliminar tarea '#{t.title}'?"
+                                         header="Confirmación" severity="warn">
+                            <p:commandButton value="Sí" icon="pi pi-trash" styleClass="p-button-danger"
+                                             actionListener="#{taskController.delete(t)}"
+                                             oncomplete="PF('confirmTaskDelete_#{t.id}').hide()"
+                                             update=":tasksForm:tblTasks :growl"/>
+                            <p:commandButton value="No" type="button" icon="pi pi-times" styleClass="p-button-secondary"
+                                             onclick="PF('confirmTaskDelete_#{t.id}').hide()"/>
+                        </p:confirmDialog>
+                    </p:column>
+                </p:dataTable>
+            </h:panelGroup>
+
+            <h:panelGroup rendered="#{empty project}">
+                <h:outputText value="Seleccione un proyecto para ver sus tareas."/>
+            </h:panelGroup>
+
+            <!-- Diálogo de tarea -->
+            <p:dialog widgetVar="dlgTask" header="#{taskController.editMode ? 'Editar tarea' : 'Nueva tarea'}"
+                      modal="true" closable="true" resizable="false" width="520">
+                <p:messages id="msgsTask" showDetail="true" closable="true"/>
+                <div class="p-fluid">
+                    <div class="field">
+                        <p:outputLabel for="title" value="Título *"/>
+                        <p:inputText id="title" value="#{taskController.editing.title}" required="true"/>
+                    </div>
+                    <div class="field">
+                        <p:outputLabel for="priority" value="Prioridad"/>
+                        <p:selectOneMenu id="priority" value="#{taskController.editing.priority}">
+                            <f:selectItem itemLabel="LOW" itemValue="LOW"/>
+                            <f:selectItem itemLabel="MEDIUM" itemValue="MEDIUM"/>
+                            <f:selectItem itemLabel="HIGH" itemValue="HIGH"/>
+                        </p:selectOneMenu>
+                    </div>
+                    <div class="field">
+                        <p:outputLabel for="dueDate" value="Fecha límite * (hoy o futuro)"/>
+                        <p:datePicker id="dueDate" value="#{taskController.editing.dueDate}" pattern="yyyy-MM-dd">
+                            <f:validator validatorId="dueDateValidator"/>
+                        </p:datePicker>
+                    </div>
+                    <div class="field">
+                        <p:outputLabel for="notes" value="Notas"/>
+                        <p:inputTextarea id="notes" value="#{taskController.editing.notes}" autoResize="true"/>
+                    </div>
+                </div>
+                <div class="toolbar" style="margin-top:8px">
+                    <span class="spacer"></span>
+                    <p:commandButton value="Guardar" icon="pi pi-check" actionListener="#{taskController.save}"
+                                     update=":tasksForm:tblTasks :growl" process="@form"/>
+                    <p:commandButton value="Cancelar" icon="pi pi-times" type="button" onclick="PF('dlgTask').hide()"
+                                     styleClass="p-button-secondary"/>
+                </div>
+            </p:dialog>
+        </h:form>
+
+        <!-- Si incluyes JS, usa CDATA o escapa & -->
+        <!--
+        <script type="text/javascript">
+        //<![CDATA[
+            if (window.PF && !window.PF.tasksInit) { window.PF.tasksInit = function () {}; }
+        //]]>
+        </script>
+        -->
+    </h:panelGroup>
+</ui:composition>

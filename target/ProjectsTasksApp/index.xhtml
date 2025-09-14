@@ -1,0 +1,175 @@
+<ui:composition xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:p="http://primefaces.org/ui"
+                template="/WEB-INF/template.xhtml">
+
+    <ui:define name="title">Proyectos</ui:define>
+
+    <ui:define name="content">
+        <!-- ESTILOS GLOBALES -->
+        <style>
+            body, .ui-panel, .ui-card, .ui-dialog, .ui-toolbar, .ui-datatable,
+            .ui-datatable th, .ui-datatable td {
+                background-color: #ffffff !important;
+                color: #000000 !important;
+            }
+            .p-button, .p-button-secondary, .p-button-danger {
+                background-color: #ffffff !important;
+                color: #000000 !important;
+                border: 1px solid #000000 !important;
+            }
+            .ui-paginator .ui-paginator-page,
+            .ui-paginator .ui-paginator-prev,
+            .ui-paginator .ui-paginator-next,
+            .ui-paginator .ui-paginator-last,
+            .ui-paginator .ui-paginator-first {
+                background-color: #ffffff !important;
+                color: #000000 !important;
+            }
+            .ui-datatable th {
+                background-color: #ffffff !important;
+                color: #000000 !important;
+            }
+            .ui-inputtext, .ui-inputtextarea, .ui-selectonemenu .ui-dropdown-label {
+                background-color: #ffffff !important;
+                color: #000000 !important;
+            }
+            .ui-dialog .ui-dialog-titlebar {
+                background-color: #ffffff !important;
+                color: #000000 !important;
+            }
+            .ui-tag {
+                background-color: #f0f0f0 !important;
+                color: #000000 !important;
+            }
+        </style>
+
+        <!-- FORM PRINCIPAL CON TABLA -->
+        <h:form id="projectsForm">
+            <div class="card">
+                <div class="toolbar">
+                    <p:inputText id="search" value="#{projectController.searchTerm}" placeholder="Buscar por nombre u owner">
+                        <p:ajax update="tblProjects"/>
+                    </p:inputText>
+
+                    <p:selectOneMenu id="status" value="#{projectController.filterStatus}" style="min-width:14rem">
+                        <f:selectItem itemLabel="Todos los estados" itemValue="#{null}" noSelectionOption="true"/>
+                        <f:selectItem itemLabel="ACTIVE" itemValue="ACTIVE"/>
+                        <f:selectItem itemLabel="ON_HOLD" itemValue="ON_HOLD"/>
+                        <f:selectItem itemLabel="DONE" itemValue="DONE"/>
+                        <p:ajax update="tblProjects"/>
+                    </p:selectOneMenu>
+
+                    <span class="spacer"></span>
+
+                    <p:commandButton value="Nuevo proyecto" icon="pi pi-plus"
+                                     actionListener="#{projectController.openNew}"
+                                     process="@this"
+                                     update=":growl"
+                                     oncomplete="PF('dlgProject').show()"/>
+                </div>
+
+                <!-- TABLA DE PROYECTOS -->
+                <p:dataTable id="tblProjects" var="p" value="#{projectController.projects}" paginator="true" rows="7"
+                             selectionMode="single" selection="#{projectController.selected}" rowKey="#{p.id}"
+                             resizableColumns="true" showGridlines="true">
+                    <p:column headerText="ID" sortBy="#{p.id}" style="width:80px">#{p.id}</p:column>
+                    <p:column headerText="Nombre" sortBy="#{p.name}">#{p.name}</p:column>
+                    <p:column headerText="Owner" sortBy="#{p.owner}">#{p.owner}</p:column>
+                    <p:column headerText="Estado" sortBy="#{p.status}">
+                        <p:tag severity="#{p.status == 'DONE' ? 'success' : (p.status == 'ON_HOLD' ? 'warn' : 'info')}"
+                               value="#{p.status}"/>
+                    </p:column>
+                    <p:column headerText="Creado">#{p.createdAt}</p:column>
+                    <p:column headerText="Acciones" style="width:280px">
+                        <!-- Ver tareas -->
+                        <p:commandButton icon="pi pi-eye" value="Ver tareas"
+                                         process="@this"
+                                         update=":projectsForm:dlgTasks"
+                                         oncomplete="PF('dlgTasks').show()">
+                            <f:setPropertyActionListener value="#{p}" target="#{projectController.selected}"/>
+                        </p:commandButton>
+
+                        <!-- Editar proyecto -->
+                        <p:commandButton icon="pi pi-pencil" value="Editar" styleClass="p-button-secondary"
+                                         actionListener="#{projectController.openEdit(p)}"
+                                         process="@this"
+                                         update=":growl"
+                                         oncomplete="PF('dlgProject').show()"/>
+
+                        <!-- Eliminar proyecto -->
+                        <p:commandButton icon="pi pi-trash" value="Eliminar" styleClass="p-button-danger"
+                                         onclick="PF('confirmDelete').show();return false;">
+                            <f:setPropertyActionListener value="#{p}" target="#{projectController.selected}"/>
+                        </p:commandButton>
+                    </p:column>
+                </p:dataTable>
+            </div>
+
+            <!-- Confirmación de eliminación -->
+            <p:confirmDialog widgetVar="confirmDelete" message="¿Eliminar el proyecto seleccionado?"
+                             header="Confirmación" severity="warn">
+                <p:commandButton value="Sí, eliminar" icon="pi pi-trash" styleClass="p-button-danger"
+                                 actionListener="#{projectController.delete(projectController.selected)}"
+                                 oncomplete="PF('confirmDelete').hide()"
+                                 update=":projectsForm:tblProjects :growl"/>
+                <p:commandButton value="Cancelar" type="button" icon="pi pi-times"
+                                 styleClass="p-button-secondary" onclick="PF('confirmDelete').hide()"/>
+            </p:confirmDialog>
+
+            <!-- DIALOG DE TAREAS (AHORA DENTRO DEL FORM PRINCIPAL) -->
+            <p:dialog id="dlgTasks" widgetVar="dlgTasks" header="Tareas del proyecto"
+                      modal="true" resizable="true" width="900" height="600">
+                <p:dataTable var="t" value="#{projectController.selected.tasks}" paginator="true" rows="5">
+                    <p:column headerText="ID">#{t.id}</p:column>
+                    <p:column headerText="Título">#{t.title}</p:column>
+                    <p:column headerText="Estado">#{t.status}</p:column>
+                </p:dataTable>
+            </p:dialog>
+
+        </h:form>
+
+        <!-- DIALOG FORMULARIO PROYECTO -->
+        <h:form id="projectForm">
+            <p:dialog widgetVar="dlgProject" header="#{projectController.editMode ? 'Editar proyecto' : 'Nuevo proyecto'}"
+                      modal="true" closable="true" resizable="false" width="520">
+                <p:messages id="msgs" showDetail="true" closable="true"/>
+                <div class="p-fluid">
+                    <div class="field">
+                        <p:outputLabel for="name" value="Nombre *"/>
+                        <p:inputText id="name" value="#{projectController.editing.name}" required="true"/>
+                    </div>
+                    <div class="field">
+                        <p:outputLabel for="owner" value="Owner *"/>
+                        <p:inputText id="owner" value="#{projectController.editing.owner}" required="true"/>
+                    </div>
+                    <div class="field">
+                        <p:outputLabel for="statusSel" value="Estado"/>
+                        <p:selectOneMenu id="statusSel" value="#{projectController.editing.status}">
+                            <f:selectItem itemLabel="ACTIVE" itemValue="ACTIVE"/>
+                            <f:selectItem itemLabel="ON_HOLD" itemValue="ON_HOLD"/>
+                            <f:selectItem itemLabel="DONE" itemValue="DONE"/>
+                        </p:selectOneMenu>
+                    </div>
+                    <div class="field">
+                        <p:outputLabel for="desc" value="Descripción"/>
+                        <p:inputTextarea id="desc" value="#{projectController.editing.description}" autoResize="true"/>
+                    </div>
+                </div>
+                <div class="toolbar" style="margin-top:8px">
+                    <span class="spacer"></span>
+                    <p:commandButton value="Guardar" icon="pi pi-check"
+                                     actionListener="#{projectController.save}"
+                                     process="@form"
+                                     update=":projectsForm:tblProjects :growl"
+                                     oncomplete="PF('dlgProject').hide()"/>
+                    <p:commandButton value="Cancelar" icon="pi pi-times" type="button"
+                                     onclick="PF('dlgProject').hide()"
+                                     styleClass="p-button-secondary"/>
+                </div>
+            </p:dialog>
+        </h:form>
+
+    </ui:define>
+</ui:composition>

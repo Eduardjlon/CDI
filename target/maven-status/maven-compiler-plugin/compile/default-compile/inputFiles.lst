@@ -1,0 +1,10 @@
+C:\Users\-INVITADO-\Downloads\ProjectsTasksApp-master\src\main\java\com\Jonh\controllers\ProjectController.java
+C:\Users\-INVITADO-\Downloads\ProjectsTasksApp-master\src\main\java\com\Jonh\controllers\TaskController.java
+C:\Users\-INVITADO-\Downloads\ProjectsTasksApp-master\src\main\java\com\Jonh\models\Project.java
+C:\Users\-INVITADO-\Downloads\ProjectsTasksApp-master\src\main\java\com\Jonh\models\Task.java
+C:\Users\-INVITADO-\Downloads\ProjectsTasksApp-master\src\main\java\com\Jonh\repositories\ProjectRepository.java
+C:\Users\-INVITADO-\Downloads\ProjectsTasksApp-master\src\main\java\com\Jonh\repositories\TaskRepository.java
+C:\Users\-INVITADO-\Downloads\ProjectsTasksApp-master\src\main\java\com\Jonh\services\ProjectService.java
+C:\Users\-INVITADO-\Downloads\ProjectsTasksApp-master\src\main\java\com\Jonh\services\TaskService.java
+C:\Users\-INVITADO-\Downloads\ProjectsTasksApp-master\src\main\java\com\Jonh\validators\DueDateValidator.java
+C:\Users\-INVITADO-\Downloads\ProjectsTasksApp-master\src\main\java\com\Jonh\validators\UniqueProjectNameValidator.java

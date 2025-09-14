@@ -1,0 +1,12 @@
+com\Jonh\models\Task.class
+com\Jonh\validators\DueDateValidator.class
+com\Jonh\repositories\TaskRepository.class
+com\Jonh\services\TaskService.class
+com\Jonh\validators\UniqueProjectNameValidator.class
+com\Jonh\controllers\ProjectController.class
+com\Jonh\models\Task$Priority.class
+com\Jonh\services\ProjectService.class
+com\Jonh\repositories\ProjectRepository.class
+com\Jonh\controllers\TaskController.class
+com\Jonh\models\Project.class
+com\Jonh\models\Project$Status.class
